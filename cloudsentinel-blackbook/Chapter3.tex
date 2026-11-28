@@ -1,0 +1,90 @@
+\doublespacing
+
+\section{System Requirements}
+
+\subsection{Hardware Requirements}
+\begin{itemize}
+    \item AWS account with read-only IAM credentials (no instance or hardware required beyond access credentials)
+    \item Development machine: 8 GB RAM minimum, x86-64 processor, internet connectivity
+\end{itemize}
+
+\subsection{Software Requirements}
+\begin{itemize}
+    \item \textbf{Backend:} Python 3.11+, FastAPI, boto3 (AWS SDK for Python)
+    \item \textbf{Frontend:} Node.js 18+, Next.js, React
+    \item \textbf{Graph storage:} In-memory directed property graph (Python dictionaries); optional Neo4j for persistence
+    \item \textbf{LLM providers:} Anthropic Claude, OpenAI GPT-4, AWS Bedrock, or Ollama (pluggable)
+    \item \textbf{Infrastructure:} Terraform for test environment provisioning and teardown
+    \item \textbf{Authentication:} JWT-based with OAuth2 and RBAC
+\end{itemize}
+
+\section{Threat Model and Scope}
+
+CloudSentinel AI inspects seven core AWS services: Amazon EC2, Amazon S3, AWS IAM, Amazon VPC (including security groups and route tables), Amazon RDS, AWS Secrets Manager, and AWS CloudTrail. The collector uses read-only credentials, retrieving configuration metadata without modifying tenant state.
+
+The threat model assumes an attacker who begins at a defined entry point, such as an unauthenticated internet boundary or a compromised low-privilege IAM principal. The traversal engine only follows paths backed by recorded configuration data. It does not assume zero-day exploits, unknown vulnerabilities, or unverified credential theft. Each traversal step requires verified preconditions in the tenant metadata.
+
+\section{System Architecture}
+
+The processing pipeline executes through five modular phases:
+
+\begin{itemize}
+    \item \textbf{Metadata Collection:} Collects configuration state from target AWS APIs using paginated, read-only calls.
+    \item \textbf{Rule Evaluation:} Checks configurations against deterministic baseline rules derived from benchmarks such as CIS AWS Foundations.
+    \item \textbf{Knowledge Graph Construction:} Converts raw resources and rule findings into a directed property graph representing cloud entities and dependencies.
+    \item \textbf{Candidate-Path Engine:} Searches the graph from entry nodes toward high-value assets, dropping paths whose network or IAM preconditions are not satisfied.
+    \item \textbf{Advisory Reporting:} Combines path data and risk scores into an incident summary for human review.
+\end{itemize}
+
+Figure~\ref{fig:architecture} presents the high-level system flow.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{architecture}
+\caption{High-level CloudSentinel AI architecture illustrating the five-phase pipeline.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Graph Schema}
+
+The typed property graph uses the minimum schema defined in Table~\ref{tab:schema}.
+
+\begin{table}[H]
+\centering
+\caption{Minimum Proposed Graph Schema}
+\label{tab:schema}
+\begin{tabular}{p{0.25\textwidth} p{0.65\textwidth}}
+\toprule
+\textbf{Element} & \textbf{Required attributes or semantics} \\
+\midrule
+Nodes & AWS resources, IAM identities, policies, rule findings, network boundaries, and data assets. Each node records account ID, region, collection timestamp, and evidence identifiers \cite{hogan2021knowledge}. \\
+Edges & Directed dependencies including \emph{attached-to}, \emph{permits}, \emph{can-reach}, \emph{can-assume}, \emph{stores}, and \emph{has-finding}. Each edge links to the underlying API response \cite{kurniawan2022krystal}. \\
+Findings & Rule ID, target node, observed configuration snippet, severity rating, and timestamp. \\
+Path record & Ordered list of edges, entry condition, required preconditions, destination asset, and associated findings. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Risk Scoring Model}
+
+In the graph, an edge indicates an observed relationship or permission grant rather than confirmed compromise \cite{sheyner2002automated,sabur2022scalable}. A candidate path is an acyclic sequence of verified edges connecting an entry node to a sensitive asset \cite{elmiger2023attackpaths}. To keep search tractable in large environments, the engine limits traversal to a maximum depth $d$ and retains at most $k$ candidate paths per target asset. If any required precondition fails (such as an EC2 instance lacking an elastic network interface or a subnet missing an internet gateway route), the engine prunes that branch immediately.
+
+To keep prioritization inspectable, asset risk is calculated through a linear formula:
+
+\begin{equation}
+R = \alpha S + \beta C + \gamma P + \delta E
+\label{eq:risk}
+\end{equation}
+
+where each variable is normalized to the $[0,1]$ interval:
+
+\begin{itemize}
+    \item $S$: Raw finding severity assigned by evaluated benchmark rules.
+    \item $C$: Asset criticality based on data sensitivity and operational role.
+    \item $P$: Path metric based on the number and length of valid candidate paths reaching the asset.
+    \item $E$: Network exposure metric reflecting public routability and open ingress rules.
+\end{itemize}
+
+The weights satisfy $\alpha + \beta + \gamma + \delta = 1$ and remain fixed during evaluation. Exposure $E$ is kept separate from asset criticality $C$ so that public accessibility does not inflate intrinsic asset value. The resulting score $R$ provides a ranking index for triage rather than a statistical breach probability.
+
+\singlespacing

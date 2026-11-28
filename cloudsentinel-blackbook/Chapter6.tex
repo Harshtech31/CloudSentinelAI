@@ -1,0 +1,30 @@
+\doublespacing
+
+\section{Summary of the Project}
+
+CloudSentinel AI is an AWS security architecture that allows organizations to move from isolated compliance audits to context-aware attack-path reasoning for misconfigured cloud environments. The system accomplishes this by using a combination of metadata collection, precondition-gated graph traversals, an explainable scoring heuristic, and evidence-locked LLM reporting. The goal of CloudSentinel AI is to address the issue of alert fatigue that affects security operations teams using conventional CSPM tools.
+
+Baseline tests conducted on active AWS infrastructure in the \texttt{ap-south-2} region demonstrated the capability of CloudSentinel AI to collect verified configuration evidence and eliminate phantom attack paths. In every tested scenario, the attack-path engine correctly declined to assert a compromise chain when one or more preconditions were absent from the recorded metadata, regardless of whether a topological path existed in the graph.
+
+\section{Contributions and Achievements}
+
+\begin{enumerate}
+    \item Designed and implemented a typed directed property graph schema that unifies AWS compute, storage, identity, networking, and audit resources into a single queryable structure.
+    \item Developed a DFS-based attack-path engine with configurable depth limits and strict precondition pruning, validated on live AWS infrastructure.
+    \item Formulated and implemented a four-factor linear risk scoring formula ($R = \alpha S + \beta C + \gamma P + \delta E$) that is fully inspectable and produces prioritized asset rankings.
+    \item Built an evidence-constrained LLM reporting interface supporting four pluggable providers (Anthropic Claude, OpenAI, AWS Bedrock, Ollama) with mandatory human-review controls.
+    \item Deployed and verified a controlled AWS test environment via Terraform covering six representative security scenarios (S1--S6).
+\end{enumerate}
+
+\section{Recommendations for Future Work}
+
+\begin{itemize}
+    \item \textbf{Full S1--S6 benchmark execution:} Complete formal evaluation across all six scenario categories with quantified Precision, Recall, and F1 scores against negative control fixtures.
+    \item \textbf{Commercial CSPM comparison:} Benchmark CloudSentinel AI detection coverage and false-positive rates against AWS Security Hub and other production CSPM baselines under identical account scopes.
+    \item \textbf{Multi-account support:} Extend the collector and graph schema to model cross-account IAM role trust relationships and AWS Organizations hierarchies.
+    \item \textbf{Multi-cloud extension:} Add collectors for Azure and GCP to support multi-cloud path analysis \cite{torkura2021multicloud,saxena2021multicloud}.
+    \item \textbf{Distributed graph engine:} Replace the in-memory graph with a distributed graph database (such as Neo4j or Amazon Neptune) to support large enterprise tenants with millions of assets \cite{sabur2022scalable}.
+    \item \textbf{Real-time telemetry integration:} Incorporate AWS CloudTrail event streams to detect configuration drift and alert on live permission changes rather than point-in-time snapshots.
+\end{itemize}
+
+\singlespacing

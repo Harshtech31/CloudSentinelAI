@@ -1,0 +1,78 @@
+\doublespacing
+
+\section*{A.1 Attack Path DFS Core (\texttt{attack\_paths.py})}
+
+The following listing shows the \texttt{AttackPathFinder} class and its depth-limited DFS implementation. Precondition filtering is enforced during graph construction; paths that cannot satisfy network or IAM prerequisites are never added to the graph adjacency list.
+
+\begin{lstlisting}[language=Python, caption={DFS-based attack path discovery (attack\_paths.py)}]
+class AttackPathFinder:
+    """Discovers feasible multi-hop attack trajectories across cloud assets."""
+
+    def __init__(self, attack_graph: AttackGraph):
+        self.graph = attack_graph
+
+    def find_all_paths(
+        self,
+        start_node_id: str,
+        target_node_id: str,
+        max_depth: int = 5,
+    ) -> list[list[str]]:
+        """Find all directed simple attack paths from start to target using DFS."""
+        if (start_node_id not in self.graph.nodes
+                or target_node_id not in self.graph.nodes):
+            return []
+
+        paths: list[list[str]] = []
+        visited: set[str] = set()
+
+        def dfs(current_id: str, path: list[str]):
+            if len(path) > max_depth:
+                return
+            if current_id == target_node_id:
+                paths.append(list(path))
+                return
+
+            visited.add(current_id)
+            for neighbor in self.graph.adjacency.get(current_id, []):
+                if neighbor not in visited:
+                    path.append(neighbor)
+                    dfs(neighbor, path)
+                    path.pop()
+            visited.remove(current_id)
+
+        dfs(start_node_id, [start_node_id])
+        return paths
+\end{lstlisting}
+
+\section*{A.2 Risk Score Calculation (\texttt{scoring.py})}
+
+The \texttt{AttackPathScorer} class computes a composite score normalized to a 0.0--10.0 scale. The length multiplier applies a small penalty for longer paths, reflecting broader attack surface exposure.
+
+\begin{lstlisting}[language=Python, caption={Composite path risk scoring (scoring.py)}]
+class AttackPathScorer:
+    """Calculates cumulative and bottleneck risk scores for attack chains."""
+
+    def __init__(self, attack_graph: AttackGraph):
+        self.graph = attack_graph
+
+    def score_path(self, path_node_ids: list[str]) -> float:
+        """Calculate composite risk score (0.0 - 10.0) for an attack path."""
+        if not path_node_ids:
+            return 0.0
+
+        total_risk = 0.0
+        for node_id in path_node_ids:
+            node = self.graph.nodes.get(node_id)
+            if node:
+                total_risk += node.risk_score
+
+        # Average normalized to max 10.0 scale with path-length penalty
+        normalized = min(
+            10.0,
+            (total_risk / len(path_node_ids))
+            * (1.0 + 0.1 * len(path_node_ids))
+        )
+        return round(normalized, 2)
+\end{lstlisting}
+
+\singlespacing

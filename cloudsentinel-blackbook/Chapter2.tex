@@ -1,0 +1,55 @@
+\doublespacing
+
+\section{Cloud Misconfiguration Detection and IaC Verification}
+
+Operational errors in cloud configurations remain a primary driver of infrastructure security incidents \cite{liu2024misconfigurations}. One common line of defense analyzes declarative templates prior to deployment. Rahman et al.~\cite{rahman2019icsesmells} identified seven recurring security defects in IaC code, including hardcoded access keys and over-privileged roles that escaped code review. Chiari et al.~\cite{chiari2022iacsurvey} surveyed static analysis techniques for IaC, pointing out that pre-deployment checks do not catch post-deployment drift. In container environments, Bose et al.~\cite{bose2021kubernetes} and Rahman et al.~\cite{rahman2023k8smisconfig} studied misconfigurations in Kubernetes manifests, documenting frequent issues with RBAC definitions and flat pod networking.
+
+Storage misconfigurations are another common failure point. Olorunlana~\cite{olorunlana2026s3} developed automated checks to block public Amazon S3 configurations within templates. Static checks, however, cannot evaluate runtime drift or live cross-service interactions in production accounts. To monitor running environments, Torkura et al.~\cite{torkura2021multicloud} built continuous auditing architectures for multi-cloud setups using runtime telemetry. For IAM analysis, van Ede et al.~\cite{vanede2022iam} used anomaly detection to locate unusual permission pairs in AWS policies. Even so, evaluating IAM policies without network context leaves analysts unsure whether an over-privileged principal can actually be reached from the internet.
+
+\section{Graph-Based Modeling and Attack-Path Analysis}
+
+Knowledge graphs offer a practical structure for mapping connections between disparate cloud entities \cite{hogan2021knowledge}. Security researchers have long used graphs to trace vulnerability propagation. Phillips and Swiler~\cite{phillips1998graph} developed early graph-based network risk models, which Sheyner et al.~\cite{sheyner2002automated} expanded into formal attack-graph generation via model checking. Jha et al.~\cite{jha2002formal} subsequently applied cut-set analysis to identify minimal sets of nodes whose removal prevents an attack.
+
+Applying attack graphs to public cloud environments introduces challenges around transient instances, dynamic scaling, and identity perimeters. Sabur et al.~\cite{sabur2022scalable} reduced graph complexity in cloud environments using modular decomposition. Elmiger et al.~\cite{elmiger2023attackpaths} applied graph models to Microsoft Entra tenants, uncovering multi-hop privilege escalation routes that single-rule scans missed. Kurniawan et al.~\cite{kurniawan2022krystal} developed KRYSTAL, combining security knowledge graphs with tactical attack patterns from audit logs. A common weakness across these tools is treating reachability as exploitability: an edge in the graph does not guarantee an attacker can traverse it. CloudSentinel AI verifies that concrete prerequisites such as network routes and IAM permissions exist before marking a path valid.
+
+\section{Machine Learning, Explainable AI, and Large Language Models}
+
+Machine learning has been widely tested for cloud intrusion detection, as reviewed by Nassif et al.~\cite{nassif2021mlcloudsecurity}. However, complex models rarely explain why an alert fired, which makes triage difficult for operations teams. This lack of transparency has driven interest in Explainable AI (XAI) within security \cite{rjoub2023xai}. Charmet et al.~\cite{charmet2022xai} observed that security analysts hesitate to take disruptive remediation actions without understandable evidence. Frameworks such as LIME~\cite{ribeiro2016lime} and SHAP~\cite{lundberg2017shap} emphasize additive feature attribution, an idea adopted in the four-factor scoring formula used in this project.
+
+Transformer-based language models \cite{vaswani2017attention,brown2020language}, including GPT-4 \cite{openai2023gpt4}, summarize technical logs and documentation well. Xu et al.~\cite{xu2024llmcybersecurity} reviewed language model applications in cybersecurity and found they assist incident response workflows. At the same time, unconstrained language models can hallucinate facts or propose unsafe commands \cite{xu2024llmcybersecurity}. CloudSentinel AI addresses this by supplying the model with structured configuration facts and requiring human review before any suggested fix is considered for execution.
+
+\section{Gaps in Existing Work}
+
+Three primary limitations stand out in the existing literature:
+
+\begin{enumerate}
+    \item Standard CSPM tools inspect resources independently, missing risk that spans multiple services.
+    \item Academic attack graphs often assume an attacker can traverse any connected node, producing unrealistic paths.
+    \item Emerging LLM-based security assistants frequently run without ground-truth checks, leading to unreliable remediation advice.
+\end{enumerate}
+
+CloudSentinel AI tackles these gaps with an architecture that pairs rule-based finding detection with precondition-checked graph traversal, transparent scoring, and evidence-bounded report generation.
+
+\section{Comparison of Related Works}
+
+Table~\ref{tab:related} presents a summary comparison of related tools and approaches against the core dimensions addressed in this project.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of Related Works}
+\label{tab:related}
+\begin{tabular}{p{0.22\textwidth} p{0.22\textwidth} p{0.22\textwidth} p{0.22\textwidth}}
+\toprule
+\textbf{Work / Tool} & \textbf{Approach} & \textbf{Limitation} & \textbf{Coverage} \\
+\midrule
+Rahman et al.~\cite{rahman2019icsesmells} & Static IaC smell detection & Pre-deployment only; misses live drift & IaC templates \\
+van Ede et al.~\cite{vanede2022iam} & IAM anomaly detection & No network-layer context & AWS IAM \\
+Torkura et al.~\cite{torkura2021multicloud} & Runtime multi-cloud auditing & No attack-path reasoning & Multi-cloud telemetry \\
+Elmiger et al.~\cite{elmiger2023attackpaths} & Graph-based privilege escalation & No precondition validation; assumes reachability & Microsoft Entra \\
+Kurniawan et al.~\cite{kurniawan2022krystal} & Knowledge graph + tactical patterns & Requires audit log stream; no scoring & Audit data \\
+CloudSentinel AI & Graph + precondition-gated paths + LLM reporting & Single-account; synthetic scenarios & AWS (7 services) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\singlespacing

@@ -1,0 +1,92 @@
+\doublespacing
+
+\section{Baseline Deployment}
+
+The system was evaluated in a dedicated AWS test account in the \texttt{ap-south-2} region, fully managed via Terraform. All test infrastructure used least-privilege service roles and billing alarms. All database and storage fixtures used synthetic test data, and vulnerable resources were kept isolated from public routing. Table~\ref{tab:baseline} records the verified baseline state prior to evaluation runs.
+
+\begin{table}[H]
+\centering
+\caption{Verified Controlled-Baseline State}
+\label{tab:baseline}
+\begin{tabular}{p{0.28\textwidth} p{0.60\textwidth}}
+\toprule
+\textbf{Component} & \textbf{Observed configuration verification} \\
+\midrule
+S3 controls & All four S3 public-access blocks enabled; AES-256 default encryption enabled; the temporary S5 synthetic object was removed after measurement. \\
+IAM role & Dedicated role has no attached managed policies; after S5 teardown its inline policy is limited to bucket listing/object read. \\
+Network boundary & VPC has no Internet gateway or external route; the temporary S5 private subnet was removed after measurement. \\
+EC2 instance & One private \texttt{t3.micro} instance was assessed without a public address; IMDSv2 required with hop limit 1; encrypted root volume; all S5-only resources were then removed. \\
+Security groups & The S3 fixture has one \texttt{tcp/8443} ingress rule from \texttt{0.0.0.0/0}; the temporary S5 group had no ingress or egress. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Findings from Baseline Scans}
+
+Initial collection passes generated one medium-severity finding for an ingress rule permitting \texttt{tcp/8443} from \texttt{0.0.0.0/0}. The engine evaluated this finding but did not assert an attack path: the necessary reachability preconditions (an attached Internet Gateway, an external route table entry, and an active network interface) were absent.
+
+In a secondary test pass reflecting S1/S2 conditions, bucket public-access blocks were temporarily lifted and an inline \texttt{s3:*} policy was attached to the test role. The evaluator detected both high-severity configuration anomalies but still correctly refused to generate an external attack path. An account-level S3 Block Public Access setting intervened to block the public bucket policy, demonstrating defense-in-depth enforcement.
+
+For S4, a dedicated CloudTrail trail was deployed in a stopped state (\texttt{IsLogging = false}); the collector detected the missing audit trail without disrupting account-level logging.
+
+\section{Attack Path Rejection}
+
+During the temporary S5 run, the engine observed the instance profile's read privilege toward the synthetic bucket while confirming the absence of a public IPv4 address, lack of Internet routing, IMDSv2 enforcement (hop limit 1), and denial of \texttt{secretsmanager:GetSecretValue}. Consequently, no compromise path was asserted. A deterministic local S6 model similarly rejected hypothetical SSRF paths in the absence of IMDSv1 or external egress. These results validate the precondition-filtering mechanism on live AWS infrastructure.
+
+\section{Scenario Catalogue}
+
+Table~\ref{tab:scenarios} lists the six controlled scenarios used in the evaluation design.
+
+\begin{table}[H]
+\centering
+\caption{Controlled AWS Scenario Catalogue}
+\label{tab:scenarios}
+\begin{tabular}{p{0.08\textwidth} p{0.28\textwidth} p{0.52\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Evaluation focus} \\
+\midrule
+S1 & Public S3 storage exposure & Detects public bucket policies and ACLs, captures configuration evidence, and checks bucket-level remediation \cite{olorunlana2026s3}. \\
+S2 & Overly permissive IAM policy & Detects wildcard actions and trust policies assigned to test principals \cite{vanede2022iam}. \\
+S3 & Insecure network configuration & Detects wide-open security group ingress rules alongside route table reachability \cite{sabur2022scalable}. \\
+S4 & Disabled CloudTrail logging & Detects stopped trails or missing multi-region event logging \cite{torkura2021multicloud}. \\
+S5 & Multi-stage candidate path & Validates relationship chains spanning a private EC2 instance, IAM role, Secrets Manager secret, and S3 bucket \cite{elmiger2023attackpaths}. \\
+S6 & SSRF-to-IAM credential-access candidate path & Analyzes local host configuration and instance metadata service parameters without deploying external listeners. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Evaluation Metrics}
+
+Detection performance is benchmarked strictly against scenario ground truth using standard classification metrics:
+
+\begin{equation}
+\begin{aligned}
+\mathrm{Precision} &= \frac{TP}{TP+FP}, \\
+\mathrm{Recall}    &= \frac{TP}{TP+FN}, \\
+F_1                &= \frac{2TP}{2TP+FP+FN},
+\end{aligned}
+\end{equation}
+
+alongside the false positive rate $FPR = FP / (FP + TN)$ where negative control fixtures establish true negatives ($TN$).
+
+Candidate paths are evaluated under three criteria:
+
+\begin{enumerate}
+    \item \textbf{Exact Match:} The sequence of traversed nodes, edge permissions, entry conditions, and target assets matches the ground-truth specification.
+    \item \textbf{Partial Match:} The discovered chain represents a valid sub-path or superset, with divergences explicitly documented.
+    \item \textbf{Invalid Path:} The chain introduces unverified transitions, absent permissions, or missing preconditions.
+\end{enumerate}
+
+\section{Limitations}
+
+The current evaluation has several acknowledged limitations:
+
+\begin{itemize}
+    \item \textbf{Synthetic scenarios:} All six scenarios use synthetic test data. Real enterprise accounts contain architectural patterns and permission combinations not present in the controlled baseline.
+    \item \textbf{Single-account scope:} The framework operates within a single AWS account. Multi-account trust relationships and cross-account IAM role assumptions are not yet modeled.
+    \item \textbf{No multi-cloud coverage:} The collector layer targets AWS exclusively. Expanding to Azure or GCP requires unifying divergent provider permission semantics and entity models \cite{torkura2021multicloud,saxena2021multicloud}.
+    \item \textbf{In-memory graph:} The in-memory graph engine may degrade in performance for tenants with millions of cloud assets, necessitating future research into distributed graph indexing \cite{sabur2022scalable}.
+    \item \textbf{Comparative benchmarks pending:} Full S1--S6 benchmark protocol execution and head-to-head comparison with commercial CSPM baselines remain future work.
+\end{itemize}
+
+\singlespacing

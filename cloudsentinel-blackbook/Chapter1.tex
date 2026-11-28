@@ -1,0 +1,30 @@
+\doublespacing
+
+\section{Background of the Project}
+
+Most enterprise infrastructure now runs on multi-tenant public clouds \cite{nist2011cloud}. While cloud platforms offer flexible scaling, they shift the security perimeter from physical firewalls to software-defined IAM policies, routing tables, and service permissions \cite{alouffi2021cloudsecurity,kumar2019cloudsecurity}. In these environments, security risks rarely stem from isolated misconfigurations. Instead, practical vulnerabilities emerge when seemingly benign settings across separate services combine into viable attack paths \cite{torkura2021multicloud,saxena2021multicloud}.
+
+Incident reports show that major cloud compromises seldom rely on zero-day exploits. Attackers typically take advantage of routine configuration errors, such as overly broad IAM roles, unsegmented subnets, or permissive defaults in Infrastructure-as-Code (IaC) templates \cite{liu2024misconfigurations,rahman2019icsesmells}. Current Cloud Security Posture Management (CSPM) suites evaluate accounts by running static rule checks against individual resources. This produces high alert volumes with little operational context \cite{vanede2022iam}. For example, an open inbound port in an Amazon EC2 security group carries little real-world risk if the instance sits in an isolated subnet without an internet gateway. The same rule on an internet-facing host with broad STS assume-role permissions creates an immediate security threat.
+
+\section{Problem Statement}
+
+Evaluating each finding in isolation forces security analysts to investigate hundreds of low-risk alerts manually. Existing CSPM tools do not model relationships between cloud resources. Consequently, they cannot determine whether an open port on a security group is actually reachable from the internet, or whether an over-privileged IAM role is attached to any publicly accessible resource. This absence of context leads to alert fatigue, where genuine threats are buried among hundreds of low-priority notifications.
+
+Furthermore, academic research on cloud attack graphs often treats graph reachability as equivalent to exploitability. A graph edge does not confirm that an attacker can traverse it; that determination requires verifying active network routes, assigned network interfaces, and specific IAM permission grants. Tools that omit this validation generate unrealistic attack paths that mislead analysts.
+
+\section{Objectives}
+
+CloudSentinel AI addresses these gaps by combining AWS configuration collection with graph-based attack-path analysis. This project makes four main contributions:
+
+\begin{enumerate}
+    \item An AWS resource ontology and typed graph schema modeling compute, storage, identity, and networking services and their dependencies.
+    \item An attack-path search algorithm that prunes candidate traversal chains unless active network and identity preconditions are satisfied.
+    \item A transparent linear scoring heuristic that ranks asset risk using finding severity, asset criticality, path existence, and network exposure.
+    \item An evidence-constrained reporting interface that uses large language models to generate analyst summaries from confirmed graph data, preventing hallucinations.
+\end{enumerate}
+
+\section{Scope of the Project}
+
+CloudSentinel AI inspects seven core AWS services: Amazon EC2, Amazon S3, AWS IAM, Amazon VPC (including security groups and route tables), Amazon RDS, AWS Secrets Manager, and AWS CloudTrail. The system operates exclusively via read-only AWS API credentials, collecting only accessible configuration metadata without modifying any tenant resource. The system was deployed and tested in a non-production AWS account in the \texttt{ap-south-2} region, managed entirely through Terraform. The scope excludes multi-cloud environments, real-time streaming telemetry, and automated remediation execution.
+
+\singlespacing

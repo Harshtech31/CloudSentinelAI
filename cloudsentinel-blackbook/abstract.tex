@@ -1,0 +1,8 @@
+\chapter*{\centering ABSTRACT}
+\doublespacing
+
+Standard cloud security auditing tools generate thousands of isolated alerts, making it difficult for security teams to separate benign misconfigurations from genuine exposure. This project presents CloudSentinel AI, an AWS security analysis framework that evaluates misconfigurations using a typed resource graph rather than static compliance checklists. The system collects read-only configuration metadata across compute instances, object storage, IAM roles, and VPC networks. Graph edges represent observed relationships, but candidate attack paths are asserted only if specific runtime preconditions hold, such as public IP allocation, valid route table entries, and permissive IAM statements. We rank identified exposures using a four-factor linear score combining finding severity, asset business criticality, path existence, and external network reachability. Generative summaries for security analysts are restricted to confirmed graph facts and require analyst sign-off.
+
+The system was tested against a non-production AWS deployment in the \texttt{ap-south-2} region. In baseline scans, CloudSentinel AI flagged an open security group rule (\texttt{tcp/8443}) and an IAM wildcard policy, but correctly declined to build an external attack path because the target instance lacked an internet route and account-level S3 blocks remained active. An evaluation protocol across six representative cloud scenarios demonstrates bounded evidence capture and defensive precondition validation.
+
+\singlespacing

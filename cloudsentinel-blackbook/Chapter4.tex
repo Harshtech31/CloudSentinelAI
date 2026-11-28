@@ -1,0 +1,82 @@
+\doublespacing
+
+\section{Tools and Technologies}
+
+\subsection{Backend}
+\begin{itemize}
+    \item \textbf{Python 3.11} with \textbf{FastAPI}: REST API server providing endpoints for scan initiation, findings retrieval, graph export, dashboard data, and report generation.
+    \item \textbf{boto3} (AWS SDK for Python): Used by all seven collector modules to call AWS APIs with read-only credentials using paginated requests.
+    \item \textbf{Pydantic}: Schema validation and serialization for all API request/response models.
+    \item \textbf{JWT + OAuth2}: Authentication middleware with role-based access control (RBAC) for the web interface.
+\end{itemize}
+
+\subsection{Frontend}
+\begin{itemize}
+    \item \textbf{Next.js} with \textbf{React}: Server-side rendered dashboard displaying scan status, findings, graph visualization, and report output.
+    \item \textbf{TypeScript}: Type-safe frontend development.
+\end{itemize}
+
+\subsection{LLM Providers}
+The reporting layer supports four pluggable providers: Anthropic Claude, OpenAI GPT-4 \cite{openai2023gpt4}, AWS Bedrock, and Ollama (local). Provider selection is configured at runtime without code changes.
+
+\subsection{Infrastructure}
+\begin{itemize}
+    \item \textbf{Terraform}: Provisions and tears down the controlled test environment in AWS. All test resources are defined as code and can be destroyed completely after each evaluation run.
+    \item \textbf{AWS ap-south-2}: Non-production region used for all controlled baseline tests.
+\end{itemize}
+
+\section{System Modules}
+
+The backend is organized into five layers:
+
+\begin{enumerate}
+    \item \textbf{Collectors} (\texttt{app/collectors/aws/}): Seven independent modules --- \texttt{ec2.py}, \texttt{s3.py}, \texttt{iam.py}, \texttt{vpc.py}, \texttt{rds.py}, \texttt{cloudtrail.py}, \texttt{secretsmanager.py}. Each collector calls the relevant AWS API and returns normalized configuration snapshots.
+
+    \item \textbf{Analyzers} (\texttt{app/analyzers/}): Rule evaluation modules --- \texttt{iam.py}, \texttt{networking.py}, \texttt{storage.py}, \texttt{encryption.py}, \texttt{compliance.py}, \texttt{misconfigurations.py}. Each applies deterministic checks derived from CIS AWS Foundations and returns structured finding objects.
+
+    \item \textbf{Attack Engine} (\texttt{app/attack\_engine/}): Builds the in-memory directed property graph (\texttt{attack\_graph.py}), runs DFS-based path discovery (\texttt{attack\_paths.py}), computes risk scores (\texttt{scoring.py}), and models lateral movement (\texttt{lateral\_movement.py}) and privilege escalation (\texttt{privilege\_escalation.py}) edge semantics.
+
+    \item \textbf{AI Layer} (\texttt{app/ai/}): Provider abstraction (\texttt{anthropic.py}, \texttt{openai.py}, \texttt{bedrock.py}, \texttt{ollama.py}), prompt templates (\texttt{prompts.py}), and report generation (\texttt{explain.py}, \texttt{recommendations.py}).
+
+    \item \textbf{API} (\texttt{app/api/v1/}): REST endpoints --- auth, scan, findings, graph, dashboard, reports, eval, onboarding, health.
+\end{enumerate}
+
+\section{Attack Path Discovery Algorithm}
+
+The \texttt{AttackPathFinder} class performs depth-first search (DFS) over the in-memory graph. The algorithm starts from every node tagged as an entry point (internet-boundary or external-principal) and searches toward every node tagged as a target (sensitive asset). Paths exceeding \texttt{max\_depth = 5} are discarded. Cycles are prevented by maintaining a \texttt{visited} set that is restored (backtracked) after each recursive call, allowing the same node to appear in different independent paths.
+
+The key DFS function is listed in Appendix A. Its core logic is:
+
+\begin{enumerate}
+    \item If the current path length exceeds \texttt{max\_depth}, return without recording.
+    \item If the current node equals the target, record the current path and return.
+    \item For each unvisited neighbor in the adjacency list, extend the path and recurse.
+    \item Backtrack: remove the neighbor from the path and from the visited set.
+\end{enumerate}
+
+Precondition filtering is enforced at graph construction time: an edge from an EC2 instance toward an internet boundary is only created if the instance has an attached Elastic Network Interface (ENI) and the VPC has a route to an Internet Gateway. If these conditions are absent in the collected metadata, no edge is added, so the DFS never traverses the path.
+
+\section{Scoring Implementation}
+
+The \texttt{AttackPathScorer} class computes a composite risk score (0.0--10.0) for a discovered path. For each node in the path, its pre-computed \texttt{risk\_score} (derived from the four-factor linear formula in Equation~\ref{eq:risk}) is accumulated. The path score is then normalized:
+
+\begin{equation}
+\text{path\_score} = \min\!\left(10.0,\ \frac{\sum_{i} \text{node\_risk}_i}{|P|} \times \left(1 + 0.1 \times |P|\right)\right)
+\end{equation}
+
+where $|P|$ is the number of nodes in the path. The length multiplier $(1 + 0.1 \times |P|)$ applies a small penalty for longer paths, reflecting that more traversal steps imply a broader attack surface even when individual node risks are moderate.
+
+\section{LLM Reporting Contract}
+
+The reporting layer passes verified graph paths, rule findings, and raw configuration values to the selected language model. The prompt enforces four structural constraints \cite{xu2024llmcybersecurity}:
+
+\begin{enumerate}
+    \item Distinguish observed configuration facts from hypothetical attacker actions.
+    \item Explicitly note missing preconditions that halt a candidate path.
+    \item Tie every remediation recommendation to an identified rule finding.
+    \item Include a notice that all suggestions require human verification before execution.
+\end{enumerate}
+
+Because prompt constraints cannot fully prevent hallucinated details, the generated report serves strictly as an analyst aid. The system cannot execute remediation actions automatically.
+
+\singlespacing

@@ -1,0 +1,23 @@
+\doublespacing
+
+Table~\ref{tab:scenarios_app} lists all six controlled AWS scenarios used in the CloudSentinel AI evaluation design. Each scenario specifies a distinct misconfiguration category and the evaluation focus applied during testing.
+
+\begin{table}[H]
+\centering
+\caption{Controlled AWS Scenario Catalogue}
+\label{tab:scenarios_app}
+\begin{tabular}{p{0.08\textwidth} p{0.28\textwidth} p{0.52\textwidth}}
+\toprule
+\textbf{ID} & \textbf{Scenario} & \textbf{Evaluation focus} \\
+\midrule
+S1 & Public S3 storage exposure & Detects public bucket policies and ACLs, captures configuration evidence, and checks bucket-level remediation. \\
+S2 & Overly permissive IAM policy & Detects wildcard actions and trust policies assigned to test principals. \\
+S3 & Insecure network configuration & Detects wide-open security group ingress rules alongside route table reachability. \\
+S4 & Disabled CloudTrail logging & Detects stopped trails or missing multi-region event logging. \\
+S5 & Multi-stage candidate path & Validates relationship chains spanning a private EC2 instance, IAM role, Secrets Manager secret, and S3 bucket. \\
+S6 & SSRF-to-IAM credential-access candidate path & Analyzes local host configuration and instance metadata service parameters without deploying external listeners. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\singlespacing

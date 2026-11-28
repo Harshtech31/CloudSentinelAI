@@ -1,0 +1,194 @@
+\documentclass[a4paper,12pt,oneside]{book}
+\usepackage[utf8]{inputenc}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{listings}
+\usepackage{color}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=9pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2
+}
+\lstset{style=mystyle}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[export]{adjustbox}
+\graphicspath{ {images/} }
+\usepackage{times}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{tocloft}
+\usepackage{tabu}
+\usepackage{booktabs}
+\usepackage{fancyhdr}
+\geometry{a4paper, tmargin=1in, rmargin=1in, bmargin=1in, lmargin=1.5in}
+\usepackage{titlesec}
+\usepackage[toc,page]{appendix}
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\centering}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+
+\renewcommand{\cftchapleader}{\cftdotfill{\cftdotsep}}
+\renewcommand\contentsname{\centerline{TABLE OF CONTENTS}}
+\pagestyle{fancy}
+\cfoot{\thepage}
+\rhead{}
+\lhead{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\begin{document}
+\title{CloudSentinel AI: A Context-Aware Framework for Cloud Misconfiguration Risk Assessment and Candidate Attack-Path Analysis}
+\frontmatter
+\addtocontents{toc}{\textbf{Title}\hfill\textbf{Page No.}\par}
+\input{titlepage}
+\input{bonafide}
+\addcontentsline{toc}{chapter}{ABSTRACT}
+\input{abstract}
+\addcontentsline{toc}{chapter}{ACKNOWLEDGEMENT}
+\input{acknowledgement}
+\addcontentsline{toc}{chapter}{TABLE OF CONTENTS}
+\tableofcontents
+\newpage
+\addcontentsline{toc}{chapter}{LIST OF TABLES}
+\listoftables
+\newpage
+\addcontentsline{toc}{chapter}{LIST OF FIGURES}
+\listoffigures
+
+\mainmatter
+\chapter{Introduction}
+\input{Chapter1}
+\chapter{Literature Review}
+\input{Chapter2}
+\chapter{Proposed System}
+\input{Chapter3}
+\chapter{Implementation}
+\input{Chapter4}
+\chapter{Results and Analysis}
+\input{Chapter5}
+\chapter{Conclusion and Recommendations}
+\input{Chapter6}
+
+\newpage
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+\itemsep 0pt
+
+\bibitem{nist2011cloud}
+P. Mell and T. Grance, ``The NIST Definition of Cloud Computing,'' National Institute of Standards and Technology, Tech. Rep. SP 800-145, 2011.
+
+\bibitem{alouffi2021cloudsecurity}
+B. Alouffi, M. Hasnain, A. Alharbi, W. Alosaimi, H. Alyami, and M. Ayaz, ``A Systematic Literature Review on Cloud Computing Security: Threats and Mitigation Strategies,'' \textit{IEEE Access}, vol. 9, pp. 57792--57807, 2021.
+
+\bibitem{kumar2019cloudsecurity}
+R. Kumar and R. Goyal, ``On Cloud Security Requirements, Threats, Vulnerabilities and Countermeasures: A Survey,'' \textit{Computer Science Review}, vol. 33, pp. 1--48, 2019.
+
+\bibitem{torkura2021multicloud}
+K. A. Torkura, M. I. H. Sukmana, F. Cheng, and C. Meinel, ``Continuous Auditing and Threat Detection in Multi-Cloud Infrastructure,'' \textit{Computers \& Security}, vol. 102, p. 102124, 2021.
+
+\bibitem{saxena2021multicloud}
+D. Saxena, R. Gupta, and A. K. Singh, ``A Survey and Comparative Study on Multi-Cloud Architectures: Emerging Issues and Challenges for Cloud Federation,'' arXiv preprint arXiv:2108.12831, 2021.
+
+\bibitem{liu2024misconfigurations}
+Y. Liu, Y. Zhou, H. Zhang, Z. Chang, S. Xu, Y. Jia, W. Wang, and Z. Liu, ``Rethinking Software Misconfigurations in the Real World: An Empirical Study and Literature Analysis,'' arXiv preprint arXiv:2412.11121, 2024.
+
+\bibitem{rahman2019icsesmells}
+A. Rahman, C. Parnin, and L. Williams, ``The Seven Sins: Security Smells in Infrastructure as Code Scripts,'' in \textit{Proc. 41st Int. Conf. Software Engineering (ICSE)}, 2019, pp. 164--175.
+
+\bibitem{vanede2022iam}
+T. van Ede, N. Khasuntsev, B. Steen, and A. Continella, ``Detecting Anomalous Misconfigurations in AWS Identity and Access Management Policies,'' in \textit{Proc. 2022 ACM Cloud Computing Security Workshop}, 2022, pp. 63--74.
+
+\bibitem{chiari2022iacsurvey}
+M. Chiari, M. De Pascalis, and M. Pradella, ``Static Analysis of Infrastructure as Code: A Survey,'' in \textit{IEEE 19th Int. Conf. Software Architecture Companion (ICSA-C)}, 2022, pp. 218--225.
+
+\bibitem{bose2021kubernetes}
+D. B. Bose, A. Rahman, and M. S. I. Shamim, ```Under-reported' Security Defects in Kubernetes Manifests,'' in \textit{IEEE/ACM 2nd Int. Workshop Engineering and Cybersecurity of Critical Systems (EnCyCriS)}, 2021, pp. 9--12.
+
+\bibitem{rahman2023k8smisconfig}
+A. Rahman, S. I. Shamim, D. B. Bose, and R. Pandita, ``Security Misconfigurations in Open Source Kubernetes Manifests: An Empirical Study,'' \textit{ACM Trans. Software Engineering and Methodology}, vol. 32, no. 4, pp. 1--36, 2023.
+
+\bibitem{olorunlana2026s3}
+T. J. Olorunlana, ``Preventing Amazon S3 Cloud Storage Misconfiguration Using Infrastructure-as-Code: A Policy-Enforced Security Framework,'' \textit{Int. J. Networked and Distributed Computing}, 2026.
+
+\bibitem{hogan2021knowledge}
+A. Hogan et al., ``Knowledge Graphs,'' \textit{ACM Computing Surveys}, vol. 54, no. 4, article 71, 2021.
+
+\bibitem{phillips1998graph}
+C. Phillips and L. P. Swiler, ``A Graph-Based System for Network-Vulnerability Analysis,'' in \textit{Proc. 1998 Workshop on New Security Paradigms}, 1998.
+
+\bibitem{sheyner2002automated}
+O. Sheyner, J. Haines, S. Jha, R. Lippmann, and J. M. Wing, ``Automated Generation and Analysis of Attack Graphs,'' in \textit{Proc. 2002 IEEE Symposium on Security and Privacy}, 2002.
+
+\bibitem{jha2002formal}
+S. Jha, O. Sheyner, and J. M. Wing, ``Two Formal Analyses of Attack Graphs,'' in \textit{Proc. 15th IEEE Computer Security Foundations Workshop}, 2002.
+
+\bibitem{sabur2022scalable}
+A. Sabur, A. Chowdhary, D. Huang, and A. Alshamrani, ``Toward Scalable Graph-Based Security Analysis for Cloud Networks,'' \textit{Computer Networks}, vol. 206, p. 108795, 2022.
+
+\bibitem{elmiger2023attackpaths}
+M. Elmiger, M. Lemoudden, N. Pitropakis, and W. J. Buchanan, ``Start Thinking in Graphs: Using Graphs to Address Critical Attack Paths in a Microsoft Cloud Tenant,'' \textit{Int. J. Information Security}, vol. 23, no. 1, pp. 467--485, 2024.
+
+\bibitem{kurniawan2022krystal}
+K. Kurniawan, A. Ekelhart, E. Kiesling, G. Quirchmayr, and A. M. Tjoa, ``KRYSTAL: Knowledge Graph-Based Framework for Tactical Attack Discovery in Audit Data,'' \textit{Computers \& Security}, vol. 121, p. 102828, 2022.
+
+\bibitem{nassif2021mlcloudsecurity}
+A. B. Nassif, M. A. Talib, Q. Nasir, H. Albadani, and F. M. Dakalbab, ``Machine Learning for Cloud Security: A Systematic Review,'' \textit{IEEE Access}, vol. 9, pp. 20717--20735, 2021.
+
+\bibitem{rjoub2023xai}
+G. Rjoub et al., ``A Survey on Explainable Artificial Intelligence for Cybersecurity,'' \textit{IEEE Trans. Network and Service Management}, vol. 20, no. 4, pp. 5115--5140, 2023.
+
+\bibitem{charmet2022xai}
+F. Charmet et al., ``Explainable Artificial Intelligence for Cybersecurity: A Literature Survey,'' \textit{Annals of Telecommunications}, vol. 77, pp. 789--812, 2022.
+
+\bibitem{ribeiro2016lime}
+M. T. Ribeiro, S. Singh, and C. Guestrin, ``Why Should I Trust You?: Explaining the Predictions of Any Classifier,'' in \textit{Proc. NAACL-HLT Demonstrations}, 2016, pp. 97--101.
+
+\bibitem{lundberg2017shap}
+S. M. Lundberg and S.-I. Lee, ``A Unified Approach to Interpreting Model Predictions,'' in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+
+\bibitem{vaswani2017attention}
+A. Vaswani et al., ``Attention Is All You Need,'' in \textit{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+
+\bibitem{brown2020language}
+T. B. Brown et al., ``Language Models are Few-Shot Learners,'' in \textit{Advances in Neural Information Processing Systems}, vol. 33, 2020.
+
+\bibitem{openai2023gpt4}
+OpenAI, ``GPT-4 Technical Report,'' arXiv preprint arXiv:2303.08774, 2023.
+
+\bibitem{xu2024llmcybersecurity}
+H. Xu et al., ``Large Language Models for Cyber Security: A Systematic Literature Review,'' arXiv preprint arXiv:2405.04760, 2024.
+
+\bibitem{hevner2004design}
+A. R. Hevner, S. T. March, J. Park, and S. Ram, ``Design Science in Information Systems Research,'' \textit{MIS Quarterly}, vol. 28, no. 1, pp. 75--105, 2004.
+
+\end{thebibliography}
+
+\begin{appendices}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{0}}
+  \chapter{Source Code}
+  \input{code}
+  \chapter{Screenshots}
+  \input{Screenshots}
+  \chapter{AWS Scenario Catalogue}
+  \input{Dataset}
+\end{appendices}
+
+\end{document}
