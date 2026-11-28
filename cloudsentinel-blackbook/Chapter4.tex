@@ -41,6 +41,13 @@ The backend is organized into five layers:
     \item \textbf{API} (\texttt{app/api/v1/}): REST endpoints --- auth, scan, findings, graph, dashboard, reports, eval, onboarding, health.
 \end{enumerate}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{kgraph}
+\caption{Knowledge Graph Representation of Cloud Resources.}
+\label{fig:kgraph}
+\end{figure}
+
 \section{Attack Path Discovery Algorithm}
 
 The \texttt{AttackPathFinder} class performs depth-first search (DFS) over the in-memory graph. The algorithm starts from every node tagged as an entry point (internet-boundary or external-principal) and searches toward every node tagged as a target (sensitive asset). Paths exceeding \texttt{max\_depth = 5} are discarded. Cycles are prevented by maintaining a \texttt{visited} set that is restored (backtracked) after each recursive call, allowing the same node to appear in different independent paths.
@@ -56,6 +63,13 @@ The key DFS function is listed in Appendix A. Its core logic is:
 
 Precondition filtering is enforced at graph construction time: an edge from an EC2 instance toward an internet boundary is only created if the instance has an attached Elastic Network Interface (ENI) and the VPC has a route to an Internet Gateway. If these conditions are absent in the collected metadata, no edge is added, so the DFS never traverses the path.
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{attackgraph}
+\caption{Attack Graph Generation Process.}
+\label{fig:attackgraph}
+\end{figure}
+
 \section{Scoring Implementation}
 
 The \texttt{AttackPathScorer} class computes a composite risk score (0.0--10.0) for a discovered path. For each node in the path, its pre-computed \texttt{risk\_score} (derived from the four-factor linear formula in Equation~\ref{eq:risk}) is accumulated. The path score is then normalized:
@@ -65,6 +79,13 @@ The \texttt{AttackPathScorer} class computes a composite risk score (0.0--10.0) 
 \end{equation}
 
 where $|P|$ is the number of nodes in the path. The length multiplier $(1 + 0.1 \times |P|)$ applies a small penalty for longer paths, reflecting that more traversal steps imply a broader attack surface even when individual node risks are moderate.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{riskprio}
+\caption{Context-Aware Risk Prioritization.}
+\label{fig:riskprio}
+\end{figure}
 
 \section{LLM Reporting Contract}
 

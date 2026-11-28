@@ -45,6 +45,20 @@ Figure~\ref{fig:architecture} presents the high-level system flow.
 \label{fig:architecture}
 \end{figure}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{workflow}
+\caption{Cloud Asset and Security Analysis Workflow.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{kgpipeline}
+\caption{Knowledge Graph Construction Pipeline.}
+\label{fig:kgpipeline}
+\end{figure}
+
 \section{Graph Schema}
 
 The typed property graph uses the minimum schema defined in Table~\ref{tab:schema}.
@@ -86,5 +100,12 @@ where each variable is normalized to the $[0,1]$ interval:
 \end{itemize}
 
 The weights satisfy $\alpha + \beta + \gamma + \delta = 1$ and remain fixed during evaluation. Exposure $E$ is kept separate from asset criticality $C$ so that public accessibility does not inflate intrinsic asset value. The resulting score $R$ provides a ranking index for triage rather than a statistical breach probability.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{riskflow}
+\caption{Context-Aware Risk Assessment Flow.}
+\label{fig:riskflow}
+\end{figure}
 
 \singlespacing

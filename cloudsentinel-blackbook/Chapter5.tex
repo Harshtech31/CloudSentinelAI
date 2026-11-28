@@ -21,6 +21,13 @@ Security groups & The S3 fixture has one \texttt{tcp/8443} ingress rule from \te
 \end{tabular}
 \end{table}
 
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{evalworkflow}
+\caption{Experimental Evaluation Workflow.}
+\label{fig:evalworkflow}
+\end{figure}
+
 \section{Findings from Baseline Scans}
 
 Initial collection passes generated one medium-severity finding for an ingress rule permitting \texttt{tcp/8443} from \texttt{0.0.0.0/0}. The engine evaluated this finding but did not assert an attack path: the necessary reachability preconditions (an attached Internet Gateway, an external route table entry, and an active network interface) were absent.
@@ -76,6 +83,20 @@ Candidate paths are evaluated under three criteria:
     \item \textbf{Partial Match:} The discovered chain represents a valid sub-path or superset, with divergences explicitly documented.
     \item \textbf{Invalid Path:} The chain introduces unverified transitions, absent permissions, or missing preconditions.
 \end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{comparison}
+\caption{Expected Comparison with Existing Cloud Security Solutions.}
+\label{fig:comparison}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth,keepaspectratio]{resultflow}
+\caption{CloudSentinel AI Result and Recommendation Flow.}
+\label{fig:resultflow}
+\end{figure}
 
 \section{Limitations}
 
