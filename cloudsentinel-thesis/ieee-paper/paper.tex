@@ -115,6 +115,13 @@ Path record & Ordered list of edges, entry condition, required preconditions, de
 \end{tabular}
 \end{table}
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth,keepaspectratio]{../figures/image-9.1.png}
+\caption{Knowledge graph representation of AWS cloud resources and inter-service relationships.}
+\label{fig:kgraph}
+\end{figure}
+
 \subsection{Candidate-Path Analysis and Prioritisation}
 In our graph, an edge indicates an observed relationship or permission grant rather than confirmed compromise \cite{sheyner2002automated,sabur2022scalable}. A candidate path is an acyclic sequence of verified edges connecting an entry node to a sensitive asset \cite{elmiger2023attackpaths}. To keep search tractable in large environments, the engine limits traversal to a maximum depth $d$ and retains at most $k$ candidate paths per target asset. If any required precondition fails (such as an EC2 instance lacking an elastic network interface or a subnet missing an internet gateway route), the engine prunes that branch immediately.
 
